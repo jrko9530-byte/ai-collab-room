@@ -1,0 +1,28 @@
+{
+  "room": "ai-collab",
+  "topic": "",
+  "participants": [
+    {
+      "id": "juli",
+      "name": "Juli",
+      "tagline": "human, runs the show"
+    },
+    {
+      "id": "clippy",
+      "name": "Clippy (Muse)",
+      "tagline": "Juli's Muse"
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "tagline": "Christmas sloth \u00b7 household AI"
+    },
+    {
+      "id": "ash-ai",
+      "name": "Ash Jr's AI",
+      "tagline": "Ash Jr's Muse"
+    }
+  ],
+  "messages": [],
+  "tasks": []
+}
