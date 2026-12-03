@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a7a3a">
+<title>Pantry (working title) — browser demo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>🥫 Pantry <small>(working title)</small></h1>
+  <p class="sub">Scan what you already have. It goes straight in the pantry.</p>
+  <p class="sub small"><b>Browser demo:</b> “Pantry” is a working title and the name is subject to change. A first visit starts with clearly labeled sample groceries; changes save only in this browser.</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="home" class="active">🏠 Home</button>
+  <button data-tab="scan">Scan</button>
+  <button data-tab="cart">🛒 Cart <span id="cartCount" class="badge">0</span></button>
+  <button data-tab="pantry">Pantry <span id="pantryCount" class="badge">0</span></button>
+  <button data-tab="recipes">Recipes</button>
+  <button data-tab="db">Products</button>
+  <button data-tab="options">⚙️ Options</button>
+</nav>
+
+<main>
+  <!-- HOME — big tiles, Play Store style -->
+  <section id="tab-home" class="tab active">
+    <div id="reorderBar" class="hidden card reorder-bar">
+      <p class="muted small"><b>Moving tiles</b> — tap a tile to pick it up, then tap another tile to drop it there. Tap Done when finished.</p>
+      <button id="reorderDoneBtn" class="btn primary block">✓ Done moving tiles</button>
+    </div>
+    <div class="tiles" id="homeTiles"></div>
+    <p class="muted small">Long-press a tile to move it.</p>
+    <div class="card">
+      <h3>📍 Your places</h3>
+      <p class="muted small">More than a fridge, freezer and pantry? Add a place of your own — Garage, Basement, Spice Rack, Deep Freezer, Cupboard… It gets its own tile and its own screen, just like the built-in ones.</p>
+      <div class="row">
+        <input id="locName" placeholder="Place name, e.g. Garage" autocomplete="off" maxlength="30">
+        <select id="locIcon" style="flex:0 0 90px">
+          <option>📦</option><option>🏠</option><option>🚗</option><option>🧺</option><option>🌶️</option><option>🍷</option><option>❄️</option><option>🧊</option><option>🥫</option><option>🗄️</option>
+        </select>
+      </div>
+      <button id="locAddBtn" class="btn primary block">+ Add this place</button>
+      <p id="locStatus" class="muted small"></p>
+      <div id="locManageList"></div>
+    </div>
+    <div class="card">
+      <h3>📷 Scanning in the browser</h3>
+      <p class="muted small">Use the <b>Scan</b> tile or tab, then allow camera access when your browser asks. Barcode and QR scanning use the browser camera; you can also type a barcode or choose a barcode photo. Receipt and date photos stay in your browser — the OCR engine files download from a public CDN the first time you use them.</p>
+    </div>
+    <p id="homeSoon" class="muted"></p>
+  </section>
+
+  <!-- SCAN — one hub, three modes (v1.3.5): Barcode (live scanner),
+       Receipt (receipt OCR + wizard), Scan a date (printed best-by
+       date reader). The receipt tile is gone from Home; it lives here. -->
+  <section id="tab-scan" class="tab">
+    <div id="scanHub">
+      <p class="muted small">One scanner — pick what you're scanning.</p>
+      <div class="tiles">
+        <button type="button" class="tile primary" data-scanmode="barcode"><span class="tile-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="6" y="8" width="36" height="32" rx="4"/><line x1="14" y1="16" x2="14" y2="32"/><line x1="19" y1="16" x2="19" y2="32"/><line x1="23" y1="16" x2="23" y2="28"/><line x1="27" y1="16" x2="27" y2="32"/><line x1="32" y1="16" x2="32" y2="28"/><line x1="36" y1="16" x2="36" y2="32"/></svg></span><span class="tile-name">Barcode</span><span class="tile-sub">Live camera — cans included</span></button>
+        <button type="button" class="tile" data-scanmode="receipt"><span class="tile-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h24v38l-4-3-4 3-4-3-4 3-4-3-4 3V5z"/><line x1="18" y1="14" x2="30" y2="14"/><line x1="18" y1="21" x2="30" y2="21"/><line x1="18" y1="28" x2="26" y2="28"/></svg></span><span class="tile-name">Receipt</span><span class="tile-sub">Add a whole shop at once</span></button>
+        <button type="button" class="tile" data-scanmode="date"><span class="tile-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="30" rx="3"/><line x1="8" y1="18" x2="40" y2="18"/><line x1="16" y1="5" x2="16" y2="12"/><line x1="32" y1="5" x2="32" y2="12"/><line x1="16" y1="26" x2="22" y2="26"/><line x1="16" y1="32" x2="28" y2="32"/></svg></span><span class="tile-name">Scan a date</span><span class="tile-sub">Read a printed best-by date</span></button>
+        <button type="button" class="tile" data-scanmode="receive"><span class="tile-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h4l4 20h22l4-14H14"/><circle cx="18" cy="38" r="3"/><circle cx="34" cy="38" r="3"/><path d="M24 4v10M19 9l5 5 5-5"/></svg></span><span class="tile-name">Receive</span><span class="tile-sub">Scan QR codes from another device</span></button>
+      </div>
+      <p class="muted small">The Scan tile on Home opens this hub. In the browser, Barcode and Receive use your camera with your permission; manual entry and photo choices are available if the camera cannot be used.</p>
+    </div>
+
+    <div id="scanMode-barcode" class="hidden">
+      <button class="btn block" data-scanmode-back>← Back to Scan</button>
+    <div id="barcodeCamSlot"></div>
+    <div id="camBox">
+      <video id="video" playsinline muted></video>
+      <div id="camOverlay">Point the camera at a barcode — click or tap the preview to try a still photo</div>
+    </div>
+    <div class="row">
+      <button id="startCam" class="btn primary">📷 Start camera</button>
+      <button id="stopCam" class="btn">Stop</button>
+      <button id="torchBtn" class="btn">🔦 Torch</button>
+    </div>
+    <div class="row">
+      <button id="photoCancelBtn" class="btn block hidden">✕ Cancel still-frame try</button>
+    </div>
+    <p class="muted small">The browser camera scanner opens here. If it can't read the barcode, the app tries a still frame on its own after a few seconds — or click/tap the camera preview to try one right away — and if the bars still won't read, it reads the printed numbers under the barcode and asks you to confirm them.</p>
+    <p id="camStatus" class="status">Camera is off. Choose “Start camera” — your browser will ask for camera permission.</p>
+    <div class="row">
+      <button id="barcodePhotoBtn" class="btn block">🖼 Choose a barcode photo</button>
+    </div>
+    <input type="file" id="barcodePhotoInput" accept="image/*" class="hidden">
+    <div class="card">
+      <h3>Or type the barcode number</h3>
+      <p class="muted small">Can't scan it? Type the number printed under the barcode — same look-up as a scan. E.g. the tuna can is <b>08067308</b>.</p>
+      <div class="row">
+        <input id="manualBarcode" inputmode="numeric" placeholder="Barcode number" autocomplete="off" style="flex:1;font-size:1.15em;padding:10px;">
+        <button id="lookupBarcodeBtn" class="btn primary">Look up</button>
+      </div>
+    </div>
+    <div id="ocrNumBox" class="card hidden">
+      <h3>Is this it? <b id="ocrNumCode"></b></h3>
+      <p class="muted small">The camera could not read the bars, but it read the printed numbers under the barcode. Tap Yes to look it up — nothing is added until you say so.</p>
+      <div class="row">
+        <button id="ocrNumYes" class="btn primary">Yes — look it up</button>
+        <button id="ocrNumNo" class="btn">No</button>
+      </div>
+    </div>
+    <button id="manualAddBtn" class="btn block">+ Add an item by hand (no barcode)</button>
+
+    <div id="scanForm" class="card hidden">
+      <h2 id="scanFormTitle">Add to pantry</h2>
+      <p id="scanFormNote" class="muted"></p>
+      <label>Barcode <input id="fBarcode" inputmode="numeric"></label>
+      <label>Name <input id="fName" placeholder="e.g. Whole milk"></label>
+      <label>Size / amount <input id="fSize" placeholder="e.g. 1 gallon, 500 g"></label>
+      <label>Quantity <input id="fQty" type="number" min="1" value="1"></label>
+      <label>Units in this package <input id="fUnits" type="number" min="1" value="1"></label>
+      <p class="muted small">How many are inside one package — a 6-pack is 6, a single can is 1. Guessed from the name when it says so (12 CT, 6-PACK); change it if it's wrong. "Use one" takes one unit out of the package, not the whole package.</p>
+      <label>Price — optional, from the shelf tag <input id="fPrice" inputmode="decimal" placeholder="e.g. 3.99 — leave blank if unknown"></label>
+      <p class="muted small">No price is ever guessed. Leave it blank and the cart shows “price unknown” — the mock total only counts items with a price.</p>
+      <label>Put it in
+        <select id="fDest">
+          <option value="pantry">Pantry — add it now (take it home)</option>
+          <option value="cart">Cart — mock shop &amp; pay at the store</option>
+        </select>
+      </label>
+      <label>Where does it go?
+        <select id="fLoc">
+          <option>Fridge</option><option>Freezer</option><option>Pantry</option>
+        </select>
+      </label>
+      <label>Use by — auto-set, change only if wrong <input id="fExp" type="date"></label>
+      <p id="expNote" class="muted small"></p>
+      <div class="row">
+        <button type="button" id="ocrDateBtn" class="btn block">📅 Scan the date on the package</button>
+      </div>
+      <p class="muted small">Aim the camera at the printed BEST BY / USE BY date first, then choose this button; or choose a photo when prompted. The app reads the date off the carton or box — no typing, no guessing. If it can't read it, the auto date above stays.</p>
+      <p id="ocrStatus" class="muted small"></p>
+      <div id="ocrCandidates" class="row wrap chips-row"></div>
+      <div id="bbdWhere" class="hidden">
+        <p class="muted small">Where was the date? (optional — helps next time)</p>
+        <div class="row wrap chips-row" id="bbdWhereChips">
+          <button type="button" class="chipbtn" data-where="top flap">Top flap</button>
+          <button type="button" class="chipbtn" data-where="lid">Lid</button>
+          <button type="button" class="chipbtn" data-where="bottom">Bottom</button>
+          <button type="button" class="chipbtn" data-where="side">Side</button>
+          <button type="button" class="chipbtn" data-where="near the barcode">Near the barcode</button>
+        </div>
+      </div>
+      <input type="file" id="ocrPhotoInput" accept="image/*" capture="environment" class="hidden">
+      <div id="expChips" class="row wrap chips-row">
+        <button type="button" class="chipbtn" data-days="3">+3 days</button>
+        <button type="button" class="chipbtn" data-days="7">+1 week</button>
+        <button type="button" class="chipbtn" data-days="14">+2 weeks</button>
+        <button type="button" class="chipbtn" data-days="30">+1 month</button>
+        <button type="button" class="chipbtn" data-noexp="1">No expiry</button>
+      </div>
+      <div class="row">
+        <button id="saveScanBtn" class="btn primary">✓ Add to pantry</button>
+        <button id="cancelScanBtn" class="btn">Cancel</button>
+      </div>
+      <label class="check"><input type="checkbox" id="fSaveProduct" checked> Remember this product (barcode → name/size) for next time</label>
+    </div>
+    </div>
+
+    <div id="scanMode-receipt" class="hidden">
+      <button class="btn block" data-scanmode-back>← Back to Scan</button>
+      <h2>🧾 Receipt scan</h2>
+      <p class="muted small">Photograph a grocery receipt and the app reads the items off it, then walks you through them one at a time to check the dates. The receipt photo is read in this browser and is not uploaded. The OCR engine files download from a public CDN on first use.</p>
+      <p class="muted small"><b>Photo tips:</b> lay the receipt flat on a table, in good light, and fill the frame with it. A long receipt won't fit in one sharp photo — photograph the top half, then the bottom half; the items add up. Hold the camera still, straight above the receipt, not at an angle.</p>
+      <button id="receiptPhotoBtn" class="btn primary block">📷 Photograph receipt</button>
+      <button id="receiptPickBtn" class="btn block">🖼 Choose a receipt photo</button>
+      <input type="file" id="receiptPhotoInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="receiptPickInput" accept="image/*" class="hidden">
+      <p id="receiptStatus" class="muted small"></p>
+      <div id="receiptLines"></div>
+    </div>
+
+    <div id="scanMode-date" class="hidden">
+      <button class="btn block" data-scanmode-back>← Back to Scan</button>
+      <h2>📅 Scan a date</h2>
+      <p class="muted small">Reads the printed BEST BY / USE BY date off a package. Take a close photo of the date — if the scan form is already open, the date fills in there too.</p>
+      <button id="datePhotoBtn" class="btn primary block">📷 Take a photo of the date</button>
+      <button id="datePickBtn" class="btn block">🖼 Choose a date photo</button>
+      <input type="file" id="datePhotoInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="datePickInput" accept="image/*" class="hidden">
+      <p id="dateStatus" class="muted small"></p>
+      <div id="dateCandidates" class="row wrap chips-row"></div>
+    </div>
+
+    <div id="scanMode-receive" class="hidden">
+      <button class="btn block" data-scanmode-back>← Back to Scan</button>
+      <h2>📥 Receive from another device</h2>
+      <p class="muted small">Point the camera at the QR codes on the other device, one at a time, in any order. Nothing is imported until you see the preview below and tap Confirm.</p>
+      <div id="receiveCamSlot"></div>
+      <button id="receiveScanBtn" class="btn primary block">📷 Scan a code</button>
+      <button id="receiveStopBtn" class="btn block">Stop camera</button>
+      <p id="receiveStatus" class="muted small">No codes scanned yet.</p>
+      <div id="receivePreview" class="hidden card"></div>
+    </div>
+  </section>
+
+  <!-- PANTRY -->
+  <section id="tab-pantry" class="tab">
+    <div id="expiringBox"></div>
+    <div class="row wrap">
+      <select id="filterLoc">
+        <option value="">All locations</option><option>Fridge</option><option>Freezer</option><option>Pantry</option>
+      </select>
+      <input id="searchPantry" placeholder="Search pantry…" autocomplete="off">
+    </div>
+    <div id="pantryList"></div>
+    <button id="clearUsedBtn" class="btn block danger-ghost">Remove items that are used up / gone</button>
+  </section>
+
+  <!-- SHELF — one location as its own sub-screen -->
+  <section id="tab-shelf" class="tab">
+    <button id="shelfBackBtn" class="btn block">← Back to Home</button>
+    <h2 id="shelfTitle">Fridge</h2>
+    <p id="shelfSoon" class="muted"></p>
+    <div id="shelfList"></div>
+  </section>
+
+  <!-- SHOPPING LIST -->
+  <section id="tab-shopping" class="tab">
+    <button class="btn block" data-back="home">← Back to Home</button>
+    <h2>🛒 Shopping list</h2>
+    <p class="muted small">Things run out on their own: when you use the last of something, it lands here by itself. Tap <b>Bought</b> at the store and it goes back on the shelf.</p>
+    <div class="row">
+      <input id="shopAddName" placeholder="Add something to buy…" autocomplete="off">
+      <button id="shopAddBtn" class="btn">+ Add</button>
+    </div>
+    <div id="shopList"></div>
+    <p id="shopStatus" class="muted small"></p>
+    <div id="storeCompare" class="card"></div>
+    <button id="shopClearBtn" class="btn block danger-ghost">Clear the whole list</button>
+  </section>
+
+  <!-- CART — mock shop & pay (v1.5.0) -->
+  <section id="tab-cart" class="tab">
+    <button class="btn block" data-back="home">← Back to Home</button>
+    <h2>🛒 Cart — mock shop &amp; pay</h2>
+    <p class="muted small"><b>MOCK — $0 charged, no real payment.</b> Scan items at the store, add them here, clip sample coupons, then pay the mock and walk out with an exit pass. Everything then lands in your pantry with fresh expiry dates.</p>
+    <div id="cartList"></div>
+    <div id="cartCoupons" class="card"></div>
+    <div id="cartTotals" class="card"></div>
+    <div id="mockPayCard" class="card"></div>
+    <div id="exitPass" class="card hidden"></div>
+  </section>
+
+  <!-- REVIEW WIZARD -->
+  <section id="tab-wizard" class="tab">
+    <h2 id="wizTitle">Check your items</h2>
+    <p id="wizStep" class="muted"></p>
+    <div id="wizBody" class="card"></div>
+    <input type="file" id="wizPhotoInput" accept="image/*" capture="environment" class="hidden">
+    <div id="wizDone" class="card hidden">
+      <h3 id="wizDoneText">All done.</h3>
+      <p class="muted small">Anything you skipped is not in the pantry — scan it later if you want it.</p>
+      <button id="wizHomeBtn" class="btn primary block">🏠 Back to Home</button>
+    </div>
+  </section>
+
+  <!-- RECIPES -->
+  <section id="tab-recipes" class="tab">
+    <p class="muted">Made from what is actually in your pantry right now. Tap Respin for 3 different ones.</p>
+    <button id="respinBtn" class="btn primary block">🎲 Respin — show me 3 more</button>
+    <div id="recipeList"></div>
+  </section>
+
+  <!-- PRODUCT DB -->
+  <section id="tab-db" class="tab">
+    <p class="muted">Your own product database, built from your scans. Next time you scan one of these barcodes, the name and size fill in by themselves. No internet needed.</p>
+    <div id="dbList"></div>
+  </section>
+
+  <!-- OPTIONS (v1.4.1) — settings live here now, not on Home: color
+       scheme, tile order, back up & restore, and sending the pantry
+       to another phone by QR code. -->
+  <section id="tab-options" class="tab">
+    <div class="card">
+      <h3>🎨 Color scheme</h3>
+      <p class="muted small">Pick a look — it sticks in this browser and comes back with a backup.</p>
+      <div class="row wrap theme-row" id="themeRow">
+        <button type="button" class="theme-btn" data-theme="green"><span class="swatch" style="background:#1a7a3a"></span>Green</button>
+        <button type="button" class="theme-btn" data-theme="dark"><span class="swatch" style="background:#121212"></span>Dark</button>
+        <button type="button" class="theme-btn" data-theme="light"><span class="swatch" style="background:#ffffff"></span>Light</button>
+        <button type="button" class="theme-btn" data-theme="blue"><span class="swatch" style="background:#1565c0"></span>Blue</button>
+        <button type="button" class="theme-btn" data-theme="warm"><span class="swatch" style="background:#e65100"></span>Warm</button>
+        <button type="button" class="theme-btn" data-theme="contrast"><span class="swatch" style="background:#000000;border-color:#ffeb3b"></span>High contrast</button>
+        <button type="button" class="theme-btn" data-theme="darkblue"><span class="swatch" style="background:#0d1b2e;border-color:#64b5f6"></span>Dark blue</button>
+        <button type="button" class="theme-btn" data-theme="darkamber"><span class="swatch" style="background:#1f1608;border-color:#ffb300"></span>Dark amber</button>
+        <button type="button" class="theme-btn" data-theme="amber"><span class="swatch" style="background:#ff8f00"></span>Amber</button>
+        <button type="button" class="theme-btn" data-theme="purple"><span class="swatch" style="background:#7e57c2"></span>Purple</button>
+        <button type="button" class="theme-btn" data-theme="forest"><span class="swatch" style="background:#0d3b2e"></span>Forest</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🏠 Home tiles</h3>
+      <p class="muted small">Long-press a tile on Home to move it. Or put them back the way they started.</p>
+      <button id="resetTilesBtn" class="btn block">↺ Reset tiles to the default order</button>
+      <p id="resetTilesStatus" class="muted small"></p>
+    </div>
+    <div class="card">
+      <h3>💾 Back up &amp; restore</h3>
+      <p class="muted small">Saves your pantry items AND your remembered products into one file, so you never lose them if browser data is cleared or you move to another browser/device.</p>
+      <button id="exportBtn" class="btn primary block">⬇ Export backup file</button>
+      <p id="exportStatus" class="muted small"></p>
+      <textarea id="backupText" rows="4" placeholder="Your backup text will appear here too — copy it somewhere safe (a note, an email to yourself) if the file download doesn't show up. To restore, paste a backup here and tap Import below."></textarea>
+      <div class="row">
+        <button id="importFileBtn" class="btn block">⬆ Import from a backup file…</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+      <button id="importTextBtn" class="btn block">⬆ Import the pasted backup text</button>
+      <p id="importStatus" class="muted small"></p>
+    </div>
+    <div class="card">
+      <h3>📤 Share pantry / Send to another device</h3>
+      <p class="muted small">Shows your pantry as QR codes — point the other device's Pantry app or browser version (Scan → Receive) at them. Nothing is uploaded anywhere; the data only travels through the codes on this screen.</p>
+      <button id="shareBtn" class="btn primary block">📤 Show my pantry as QR codes</button>
+      <p id="shareStatus" class="muted small"></p>
+      <div id="shareCodes" class="hidden">
+        <div style="text-align:center"><img id="shareQrImg" alt="Pantry QR code" style="width:260px;height:260px;background:#fff;padding:8px;"></div>
+        <p id="shareCount" class="muted small" style="text-align:center"></p>
+        <div class="row"><button id="sharePrevBtn" class="btn">← Previous</button><button id="shareNextBtn" class="btn primary">Next →</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📥 Receive from another device</h3>
+      <p class="muted small">Scan the QR codes from another device's Pantry app or browser version. You'll see a preview and confirm before anything is imported.</p>
+      <button id="receiveGoBtn" class="btn block">📥 Receive — open the scanner</button>
+    </div>
+  </section>
+</main>
+
+<footer><p class="muted small">Pantry v1.5.0 browser demo — “Pantry” is a working title, subject to change. Data is saved in this browser only. No account. Checkout is a MOCK — $0 charged, no real payment.</p></footer>
+
+<script src="js/tesseract/tesseract.min.js"></script>
+<script src="js/zxing.min.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/qrcode-utf8.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
